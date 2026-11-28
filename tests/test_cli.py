@@ -29,7 +29,7 @@ def test_version_output() -> None:
     result = run_hfk("--version")
 
     assert result.returncode == 0
-    assert result.stdout.strip() == "hfk 0.1.0.dev0"
+    assert result.stdout.strip() == "hfk 0.1.0"
     assert result.stderr == ""
 
 
