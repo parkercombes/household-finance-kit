@@ -2,9 +2,11 @@
 
 All notable changes to `household-finance-kit` will be documented in this file.
 
-The format is based on Keep a Changelog, and this project is expected to use semantic versioning once releases begin.
+The format is based on Keep a Changelog, and this project uses semantic versioning.
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-11-28
 
 ### Added
 
