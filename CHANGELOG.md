@@ -14,6 +14,7 @@ The format is based on Keep a Changelog, and this project is expected to use sem
 ### Changed
 
 - `hfk init` takes plain answers: first names separated by commas, numbered choices, "Shared equally" or percent shares for accounts, and a month for the history start; the summary shows each person's short name (ADR-0023). Answers files are unchanged.
+- The double-click installers (`M5-22`) now pin uv 0.13.9 instead of 0.11.32, with the digests of that release's `uv-installer.sh` and `uv-installer.ps1`.
 
 ### Fixed
 
