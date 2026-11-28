@@ -32,9 +32,9 @@ TEMPLATES = ROOT / "installers"
 # and .../uv-installer.ps1. Change all three together, after downloading both
 # files and checking their digests; each uv installer then checks the digest of
 # the uv binary it downloads.
-UV_VERSION = "0.11.32"
-UV_INSTALLER_SH_SHA256 = "43aff33a967fe40e8c17949d8c85c65bc43f3b5c94742393c957f56ab5ba80f4"
-UV_INSTALLER_PS1_SHA256 = "d84b0d973693497f8c1c1d82b2d2f52e32e50c7c24efa3d925341bd6fc5238b2"
+UV_VERSION = "0.13.9"
+UV_INSTALLER_SH_SHA256 = "ccc888115ac831bd9c30855c1d4abeae32fce679701d2aac8e72eb0beffb41c2"
+UV_INSTALLER_PS1_SHA256 = "43b64ed13b8abfcdb3bcfc6ad6a1600dec0849d9e656c18f8ad81305b5d6d4a2"
 
 # Published name -> (template, line ending).
 INSTALLERS = {
