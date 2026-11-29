@@ -1,6 +1,6 @@
 # household-finance-kit
 
-Last verified: 2026-11-22
+Last verified: 2026-11-28
 
 ## What Is This
 
@@ -41,12 +41,13 @@ The public toolkit is designed to be understandable by a non-programmer househol
 
 ## Requirements
 
-- A Tiller spreadsheet exported as `.xlsx` or `.xlsm`.
-- Python >= 3.10.
-- Local YAML instance files: `household.yaml` and `declarations.yaml`.
-- A budget plan: an `HFK Plan` sheet that you add to the workbook.
+- A Tiller spreadsheet, downloaded to your computer as an Excel file. Excel files end in `.xlsx`; one that holds macros ends in `.xlsm`. hfk reads either, and [Getting Started](#getting-started) says how to download it.
+- A Mac or a Windows computer. You do not need to install Python yourself: the install steps bring their own (hfk runs on Python 3.10 or newer).
+- A budget plan: an `HFK Plan` sheet that you add to the workbook. Setup gives you starter rows to paste in.
 
-`hfk` **never writes to the Tiller workbook**. The source adapter must open workbooks read-only, and the guard hook at `hooks/tiller_guard.py` exists to block agent edits that would call `save` on a workbook.
+Setup asks you questions and writes hfk's settings files (`household.yaml` and `declarations.yaml`) for you.
+
+`hfk` **never writes to the Tiller workbook**; it only reads the copy you download. For contributors and AI coding assistants, the repository also has a guard at `hooks/tiller_guard.py`, a small check that runs before an assistant changes code and blocks a change that would save a workbook. A household using hfk can ignore it.
 
 ## Two-Repo Model
 There are two separate places:
@@ -73,25 +74,50 @@ The toolkit never reads its own directory for user data. A private instance is l
 
 ## Install
 
-Install [uv](https://docs.astral.sh/uv/) first. Once the package is on PyPI, installing hfk is one line in a terminal:
+Installing takes three commands in a terminal, a window where you type a command and press Return. Copy each command below exactly, paste it into the terminal, and press Return.
 
-```bash
-uv tool install household-finance-kit
-```
+1. Open a terminal.
+   - **Mac:** press Command and Space together, type `Terminal`, and press Return.
+   - **Windows:** open the Start menu, type `PowerShell`, and press Enter.
+2. Install [uv](https://docs.astral.sh/uv/), the tool that installs hfk and the Python it runs on.
 
-If you use pipx instead of uv, `pipx install household-finance-kit` does the same. Either command puts `hfk` on your `PATH` and keeps it apart from other Python programs.
+   On a Mac:
 
-The package is not on PyPI yet: publication waits on `M0-08`. Until then, install it straight from this repository. You do not need git or Python; uv downloads Python if it needs to:
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
 
-```bash
-uv tool install https://github.com/parkercombes/household-finance-kit/archive/refs/heads/master.zip
-```
+   On Windows:
 
-Check the install with `hfk --version`. If the terminal says `hfk` is not found, run `uv tool update-shell`, then open a new terminal window.
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+
+3. Close the terminal window and open a new one, as in step 1. uv ends with a message that says to "restart your shell" or run a command to add a folder to your `PATH`. Closing the window and opening a new one is all that means: the new window knows where uv is.
+4. Install hfk:
+
+   ```bash
+   uv tool install https://github.com/parkercombes/household-finance-kit/archive/refs/heads/master.zip
+   ```
+
+   A line that starts with `warning:` is not a failure; hfk still installs. A line that starts with `error:` is a failure.
+5. Check the install:
+
+   ```bash
+   hfk --version
+   ```
+
+   It prints `hfk` and a version number. If the terminal says `hfk` is not found, run `uv tool update-shell`, then close the terminal window and open a new one.
+
+You do not need git, and you do not need to install Python.
+
+`uv tool install household-finance-kit`, the short form without the web address, does not work yet: the package is not on PyPI, the place that short form looks (`M0-08`).
+
+**Without a terminal (not yet tried on a Mac or Windows):** the [0.1.0 release](https://github.com/parkercombes/household-finance-kit/releases/tag/v0.1.0) has `Install-HFK-0.1.0.zip`. Inside are `Install HFK.command` for a Mac and `Install HFK.bat` for Windows; double-clicking one does steps 2 to 5 and then step 2 of [Getting Started](#getting-started). Neither has been run on a Mac or Windows yet (`M5-22`), and both will show a security warning the first time because they are not code-signed (`M5-24`). Until those runs are recorded, the terminal steps above are the tested path.
 
 ## Getting Started
 
-This is the draft path for a household that does not program; the usability session (`M5-14`) tests it. Each step is one command typed in a terminal (Terminal on a Mac, PowerShell on Windows). A double-click installer is planned (`M5-22`, `M5-23`) so that no terminal is needed. Steps 3 and 4 can already be done in the browser instead: double-click `Open HFK.command` (Mac) or `Open HFK.bat` (Windows) in the `HFK` folder, choose the workbook download, and answer the same questions there.
+This is the draft path for a household that does not program; the usability session (`M5-14`) tests it. Each step is one command typed in a terminal; [Install](#install) says how to open one. A quickstart built on the double-click installer, with no terminal, is planned (`M5-23`). Steps 3 and 4 can already be done in the browser instead: double-click `Open HFK.command` (Mac) or `Open HFK.bat` (Windows) in the `HFK` folder, choose the workbook download, and answer the same questions there.
 
 1. Install hfk as shown in [Install](#install).
 2. Make your hfk folder:
@@ -148,7 +174,7 @@ These wait on the maintainer; see [ROADMAP](docs/ROADMAP.md):
 - A usability session with a non-programmer on a clean machine (`M5-14`), then a non-programmer README rewrite (`M5-15`).
 - Publishing the package to PyPI, so `uv tool install household-finance-kit` works (`M0-08`).
 - A decision on modelling the deductions for people 65 and older in `hfk retirement` (proposed ADR-0020).
-- Planned (`M5-22`, `M5-23`, ADR-0022): a double-click installer and a quickstart built on it, so a household never needs the terminal; the default `HFK` folder (`M5-20`) and the setup page (`M5-21`) are done. Code-signing the installers is `M5-24`, which waits on the maintainer.
+- The double-click installers (`M5-22`, ADR-0022) are attached to the 0.1.0 release but have not been run on a Mac or Windows yet. Planned (`M5-23`): a quickstart built on them, so a household never needs the terminal. The default `HFK` folder (`M5-20`) and the setup page (`M5-21`) are done. Code-signing the installers is `M5-24`, which waits on the maintainer.
 
 ## Milestones
 
@@ -191,6 +217,7 @@ The second is `retirement`. It models income-vs-need mechanics from declared peo
 - [EXTENSIONS](docs/EXTENSIONS.md): extension API and the built-in `settle_up` and `retirement` extensions.
 - [TILLER-SCHEMA](docs/TILLER-SCHEMA.md): Tiller sheets and headers.
 - [PRIVACY](docs/PRIVACY.md): public-repo privacy model.
+- [USABILITY-M5](docs/USABILITY-M5.md): where a non-programmer stalled following this README.
 - [WORKING-WITH-AI](docs/WORKING-WITH-AI.md): using `hfk` with or without an AI assistant, and keeping your data private.
 
 ## Safety And Privacy
