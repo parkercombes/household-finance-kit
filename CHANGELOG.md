@@ -6,6 +6,10 @@ The format is based on Keep a Changelog, and this project uses semantic versioni
 
 ## [Unreleased]
 
+### Added
+
+- `docs/TILLER-SETUP.md`: a guide for someone new to Tiller, from creating the spreadsheet and linking accounts to downloading a copy hfk accepts, with links to Tiller's own help pages. The README gains a "Get Your Tiller Workbook Ready" section that sums it up. hfk stays strict about a `Type` cell with a trailing space; both pages say how to fix one. From the second usability sitting, recorded in `docs/USABILITY-M5.md` (`M5-14`).
+
 ### Fixed
 
 - README: Install no longer leads with `uv tool install household-finance-kit`, which fails until the package is on PyPI (`M0-08`). It now says how to open a terminal, gives the command that installs uv, says what uv's `PATH` message means, and shows only the install command that works. Requirements says what `.xlsx` and `.xlsm` are and what the guard hook is, and the double-click installers are described as attached to the 0.1.0 release but not yet run on a Mac or Windows. Found in a first, partial usability session, recorded in `docs/USABILITY-M5.md` (`M5-14`).
