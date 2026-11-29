@@ -1,6 +1,6 @@
 # household-finance-kit
 
-Last verified: 2026-11-28
+Last verified: 2026-11-29
 
 ## What Is This
 
@@ -115,6 +115,19 @@ You do not need git, and you do not need to install Python.
 
 **Without a terminal (not yet tried on a Mac or Windows):** the [0.1.0 release](https://github.com/parkercombes/household-finance-kit/releases/tag/v0.1.0) has `Install-HFK-0.1.0.zip`. Inside are `Install HFK.command` for a Mac and `Install HFK.bat` for Windows; double-clicking one does steps 2 to 5 and then step 2 of [Getting Started](#getting-started). Neither has been run on a Mac or Windows yet (`M5-22`), and both will show a security warning the first time because they are not code-signed (`M5-24`). Until those runs are recorded, the terminal steps above are the tested path.
 
+## Get Your Tiller Workbook Ready
+
+hfk reads the spreadsheet Tiller made for you; it does not set Tiller up. If you are new to Tiller, or have a spreadsheet you started and left, follow [TILLER-SETUP](docs/TILLER-SETUP.md) first. It goes from creating the spreadsheet to downloading a copy hfk will accept. In short, before hfk can read the workbook:
+
+- Tiller has filled the `Transactions`, `Categories` and `Balance History` sheets, and they keep the names and column headings Tiller gave them.
+- Every category on the `Categories` sheet has a `Group` and a `Type`, and the `Type` is `Expense`, `Income` or `Transfer`, spelled that way.
+- Every transaction has a `Category`, one that is listed on the `Categories` sheet.
+- There are transactions from at least one finished month, and the newest is recent: `hfk doctor` warns after 14 days.
+
+When setup or `hfk doctor` finds a problem in the workbook, it stops at the first one and names the sheet, the row and the column. Fix that cell in Tiller, download the workbook again, and choose the new download. A space after a value counts: `Expense` followed by a space is not `Expense`, and a space cannot be seen in the cell, so retype the value if a cell that looks right is rejected.
+
+[TILLER-SCHEMA](docs/TILLER-SCHEMA.md) lists every sheet and column hfk reads.
+
 ## Getting Started
 
 This is the draft path for a household that does not program; the usability session (`M5-14`) tests it. Each step is one command typed in a terminal; [Install](#install) says how to open one. A quickstart built on the double-click installer, with no terminal, is planned (`M5-23`). Steps 3 and 4 can already be done in the browser instead: double-click `Open HFK.command` (Mac) or `Open HFK.bat` (Windows) in the `HFK` folder, choose the workbook download, and answer the same questions there.
@@ -133,7 +146,7 @@ This is the draft path for a household that does not program; the usability sess
    hfk dev fixture --out ~/HFK/data/Tiller-Example.xlsx
    ```
 
-   To use your own data, download your Tiller workbook into `~/HFK/data`. In Google Sheets, use File > Download > Microsoft Excel (.xlsx). In Excel, copy the workbook file. hfk looks for a file whose name starts with `Tiller` or contains `Tiller Spreadsheet`, which Tiller's downloads do. If you rename the file, keep `Tiller` at the start of its name.
+   To use your own data, first [get your Tiller workbook ready](#get-your-tiller-workbook-ready), then download it into `~/HFK/data`. In Google Sheets, use File > Download > Microsoft Excel (.xlsx). In Excel, copy the workbook file. hfk looks for a file whose name starts with `Tiller` or contains `Tiller Spreadsheet`, which Tiller's downloads do. If you rename the file, keep `Tiller` at the start of its name.
 4. Answer the setup questions about the people, accounts and categories in the workbook:
 
    ```bash
@@ -215,6 +228,7 @@ The second is `retirement`. It models income-vs-need mechanics from declared peo
 - [ROADMAP](docs/ROADMAP.md): milestones and acceptance criteria.
 - [DECISIONS](docs/DECISIONS.md): architecture decision records.
 - [EXTENSIONS](docs/EXTENSIONS.md): extension API and the built-in `settle_up` and `retirement` extensions.
+- [TILLER-SETUP](docs/TILLER-SETUP.md): setting up a Tiller spreadsheet so hfk can read it.
 - [TILLER-SCHEMA](docs/TILLER-SCHEMA.md): Tiller sheets and headers.
 - [PRIVACY](docs/PRIVACY.md): public-repo privacy model.
 - [USABILITY-M5](docs/USABILITY-M5.md): where a non-programmer stalled following this README.

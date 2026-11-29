@@ -1,6 +1,6 @@
 # Usability Sessions (M5-14)
 
-Last verified: 2026-11-28
+Last verified: 2026-11-29
 
 This records where a household member who does not program stalled while following the README. `M5-14` in [ROADMAP](ROADMAP.md) defines the session. Participants are not named.
 
@@ -20,6 +20,15 @@ A Mac with no prior setup. The participant started from the repository page on G
 | 8 | uv printed a `warning:` line before the error, which read as part of the failure. | Fixed 2026-11-28: Install step 4 says a warning is not a failure. |
 | 9 | Background and project status come before any instruction. | `M5-23` puts a quickstart first; `M5-15` rewrites the rest. |
 
+## Session 2, 2026-11-29 (partial)
+
+The same Mac and participant. hfk was installed and the setup page opened in the browser. The participant chose their own workbook, one started some time ago and not kept up, instead of the sample workbook, and answered the first question, who is in the household. The session stopped at the next step, so the account, category and plan questions and the reports were not tested and `M5-14` stays open.
+
+| # | Stall point | Outcome |
+|---|---|---|
+| 10 | The setup page stopped with `Invalid Tiller category type ... value='Expense '`. The cell held `Expense` and a trailing space, which cannot be seen in a spreadsheet. | Decision 2026-11-29: hfk stays strict and keeps rejecting the cell. The README and [TILLER-SETUP](TILLER-SETUP.md) say a space after a value counts and to retype a cell that looks right but is rejected. |
+| 11 | Nothing in the README says how to set up the Tiller spreadsheet in the first place, or what state it must be in before hfk can read it. | Fixed 2026-11-29: [TILLER-SETUP](TILLER-SETUP.md) goes from creating the Tiller spreadsheet to downloading a copy hfk accepts, and the README's [Get Your Tiller Workbook Ready](../README.md#get-your-tiller-workbook-ready) section sums it up and links to it. `M5-23` carries it into the quickstart. |
+
 ## Still to test
 
-The next session should use the double-click installer (`M5-22`) and go from install through opening the reports with the sample workbook.
+The next session should use the double-click installer (`M5-22`) and go from install through opening the reports, first with the sample workbook and then with the participant's own.
