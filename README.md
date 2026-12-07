@@ -1,6 +1,6 @@
 # household-finance-kit
 
-Last verified: 2026-11-29
+Last verified: 2026-12-06
 
 ## What Is This
 
@@ -58,7 +58,7 @@ There are two separate places:
 Instance layout (the plan lives in the workbook's `HFK Plan` sheet, not in a file):
 
 ```text
-my-finances/
+HFK/
   household.yaml
   declarations.yaml
   settle_up.yaml

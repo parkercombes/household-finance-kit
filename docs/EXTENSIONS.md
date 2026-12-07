@@ -1,6 +1,6 @@
 # Extensions
 
-Last verified: 2026-11-22
+Last verified: 2026-12-06
 
 This document describes the extension API for `hfk`. Each section says whether it is implemented, with its roadmap item, or planned. See the [README milestone table](../README.md#milestones) for milestone status. The design baseline is [DESIGN-BRIEF](DESIGN-BRIEF.md).
 
@@ -214,7 +214,7 @@ Out of scope for the built-in extension:
 
 Some models belong outside the public toolkit. Employer-specific pension schedules, home-purchase modeling, reimbursement workflows, and local household conventions can live in separate packages. They may be public community packages when they contain no private data, or private repos when they encode employer rules or household-specific assumptions.
 
-A private extension can be kept in a private Git repository and installed into the same Python environment as `hfk` (for example `uv tool install household-finance-kit --with <path or URL of the private package>`). The private instance enables it by name in config. There is no instance-local `extensions/` directory: discovery is entry points only (ADR-0006), so a private extension is installed, not dropped into the instance. The public toolkit should never import that private package directly and should never include its data in tests, examples, or docs.
+A private extension can be kept in a private Git repository and installed into the same Python environment as `hfk` (for example `uv tool install https://github.com/parkercombes/household-finance-kit/archive/refs/heads/master.zip --with <path or URL of the private package>`; the short form `uv tool install household-finance-kit` waits on PyPI, `M0-08`). The private instance enables it by name in config. There is no instance-local `extensions/` directory: discovery is entry points only (ADR-0006), so a private extension is installed, not dropped into the instance. The public toolkit should never import that private package directly and should never include its data in tests, examples, or docs.
 
 Boundaries for every extension package, public or private:
 
