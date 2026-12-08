@@ -1,6 +1,6 @@
 # Working With AI
 
-Last verified: 2026-11-13
+Last verified: 2026-12-06
 
 This guide explains how to use `hfk` with or without an AI assistant, and how to keep your financial data private when you do use one. It is written for the household that uses `hfk`, not for toolkit developers. Developers should read [AGENTS.md](../AGENTS.md) instead.
 
@@ -12,16 +12,16 @@ There are three ways to work with `hfk`. Pick the one that fits you. You can cha
 
 | Tier | Who it is for | What you do |
 |---|---|---|
-| 1. Use it as-is | Anyone who uses a spreadsheet | Install `hfk`, run `hfk init`, then double-click the launcher in your folder. No AI is involved. |
+| 1. Use it as-is | Anyone who uses a spreadsheet | Install `hfk`, run `hfk setup` and answer its questions, then double-click the launcher in your folder. No AI is involved. |
 | 2. Ask an AI for tweaks | Anyone who wants help changing their setup | Open your instance folder in an AI assistant and ask for a change with one of the prompts in [Prompts you can copy](#prompts-you-can-copy). You review every change before you keep it. |
 | 3. Develop the toolkit | Programmers | Clone this repository and follow [AGENTS.md](../AGENTS.md) and [CONTRIBUTING.md](../CONTRIBUTING.md). |
 
 ### Tier 1: use it as-is
 
-1. Install `hfk` with the one line in the [README](../README.md#install).
-2. Put your Tiller workbook download in a new folder's `data/` folder.
-3. Run `hfk init <folder>` and answer its questions.
-4. Double-click `Open HFK.command` (Mac, Linux) or `Open HFK.bat` (Windows) in that folder to read your reports.
+1. Install `hfk` as shown in the [README](../README.md#install).
+2. Run `hfk setup`. It makes a folder named `HFK` in your home folder and opens the setup page in your browser.
+3. On the setup page, choose your Tiller workbook download and answer the questions. (`hfk init ~/HFK` asks the same questions in the terminal.)
+4. To read your reports later, double-click `Open HFK.command` (Mac, Linux) or `Open HFK.bat` (Windows) in the `HFK` folder.
 
 ### Tier 2: ask an AI for tweaks
 

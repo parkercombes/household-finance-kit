@@ -112,8 +112,9 @@ household-finance-kit/
 6. **Presentation** (`hfk.cli`, `hfk.render`). CLI first; renderers: text, CSV, HTML.
    A local web front door (127.0.0.1 only) is `hfk serve` (M5-10); its reports are
    read-only. `hfk setup` (M5-20, ADR-0022) makes the default `HFK` folder, and its setup
-   page (M5-21) asks the interview's questions as a form. Planned (M5-22, M5-23): a
-   double-click installer and a quickstart built on it.
+   page (M5-21) asks the interview's questions as a form. Double-click installers (M5-22)
+   are attached to the 0.1.0 release but not yet run on macOS or Windows. Planned
+   (M5-23): a quickstart built on them.
 
 Rule: a layer imports only from layers below it. Extensions may import engine, ledger,
 config; never the reverse.
