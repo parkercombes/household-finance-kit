@@ -202,6 +202,8 @@ class FrontDoor:
         self._today = today or date.today
         self._lock = threading.Lock()
         self._inputs: _Inputs | None = None
+        # The setup page's last sent answers, kept in memory only (M5-26).
+        self._setup_answers: dict[str, str] = {}
 
     def today(self) -> date:
         return self._today()
@@ -259,7 +261,21 @@ class FrontDoor:
 
     def save_settings(self, documents: dict[str, str], starter_plan: str | None) -> None:
         write_settings(self.home, documents=documents, starter_plan=starter_plan)
+        self.keep_setup_answers({})
         self.reset()
+
+    def keep_setup_answers(self, answers: dict[str, str]) -> None:
+        """Hold the setup page's answers so a new workbook download does not lose them.
+
+        They live in this process only and are never written to a file.
+        """
+
+        with self._lock:
+            self._setup_answers = dict(answers)
+
+    def setup_answers(self) -> dict[str, str]:
+        with self._lock:
+            return dict(self._setup_answers)
 
     def reset(self) -> None:
         """Drop cached inputs so the next page re-reads the workbook and config."""
@@ -549,8 +565,16 @@ def make_handler(
 
         def _setup_page(self, *, collected=None, message=None, status=HTTPStatus.OK) -> None:
             nonce = secrets.token_urlsafe(16)
+            answers = front.setup_answers()
+            if collected is None:
+                # Check the workbook as soon as it is chosen, and fill in any
+                # answers sent before a workbook problem (M5-26).
+                workbook = workbook_state(front.home).chosen
+                if workbook is not None:
+                    collected = collect(workbook, answers)
             body = render_setup_page(
-                front.home, token=token, nonce=nonce, collected=collected, message=message
+                front.home, token=token, nonce=nonce, collected=collected, message=message,
+                answers_kept=bool(answers),
             )
             self._send(status, body, nonce=nonce)
 
@@ -647,7 +671,9 @@ def make_handler(
                 self._setup_page(message="Choose your workbook download first.",
                                  status=HTTPStatus.BAD_REQUEST)
                 return
-            collected = collect(workbook, answers_from_form(form))
+            answers = answers_from_form(form)
+            front.keep_setup_answers(answers)
+            collected = collect(workbook, answers)
             if collected.result is None:
                 self._setup_page(collected=collected)
                 return
