@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-Last verified: 2026-11-23
+Last verified: 2026-12-13
 
 This file is the Architecture Decision Record (ADR) log for `hfk`, the public
 `household-finance-kit` Python toolkit. An ADR records a choice where a real alternative
@@ -1215,3 +1215,59 @@ sheet's Who column.
   again with the total named, never rounded.
 - Answers files and the stored YAML stay as they were, so existing instances and tests of
   the answers path are unaffected.
+
+## ADR-0024: The Reader Reports Every Uncategorized Transaction at Once
+
+Status: accepted
+Date: 2026-12-13
+
+Amends the reader's handling of an empty `Category` cell on the `Transactions` sheet
+(`M1-03`) and [TILLER-SETUP](TILLER-SETUP.md). Roadmap item `M5-25` carries the work.
+
+### Context
+
+A maintainer dry run of the new-user path on 2026-12-12 and 2026-12-13, on a clean Mac with
+a freshly created Tiller spreadsheet, stalled on categories. A new spreadsheet arrives with
+a few months of transactions and no category on any of them. hfk stops at the first
+`Transactions` row whose `Category` cell is empty and names that one row. Each stop costs a
+fix in the spreadsheet, a new download and a new upload, and the next stop may be one row
+further down.
+
+An earlier draft of this ADR had hfk help with the categorizing itself. That is dropped:
+Tiller's own tools did the job well in the dry run. Its help page, [How to use AutoCat for
+automatic categorization](https://help.tiller.com/en/articles/3792984-autocat-for-google-sheets)
+(read 2026-12-13), describes Rule Builder's "Rules from Past 90 Days", "Description Match"
+and the opt-in "AI Suggest", which sends uncategorized transactions to an AI model.
+
+### Decision
+
+- hfk does not guess categories and does not write AutoCat rules.
+- hfk stays strict: no report is produced while any transaction has an empty `Category`
+  cell.
+- The reader collects every `Transactions` row with an empty `Category` cell and raises one
+  error that gives the count and the row numbers, in place of an error for the first row
+  only. A long list of rows is cut at a fixed length and says how many rows it left out.
+- The error says the transaction has no category yet and to give it one in the
+  spreadsheet; it no longer says to "restore the cell value".
+- Every other required cell keeps stopping at the first problem, as today.
+- [TILLER-SETUP](TILLER-SETUP.md) names Tiller's three tools and links Tiller's page. It
+  says what AI Suggest sends and that using it is the household's choice; hfk does not
+  recommend for or against it.
+
+### Consequences
+
+- A household learns the size of the job in one pass and fixes it in one round trip.
+- hfk still reads the workbook read-only and still refuses to report on a guess.
+- The error for an empty `Category` cell changes shape, so its tests and anything that
+  reads a single row from it change with it.
+- hfk depends on nothing in Tiller's AutoCat layout. If Tiller renames or removes a tool,
+  only a paragraph of [TILLER-SETUP](TILLER-SETUP.md) changes.
+
+### Alternatives not taken
+
+- hfk guessing categories from a keyword table and writing AutoCat rows: repeats Tiller's
+  Rule Builder and rests on a sheet layout Tiller has not published.
+- A worklist of descriptions ranked by how many rows each covers: Tiller's tools already
+  work from descriptions, so a count and the rows are enough.
+- Reporting uncategorized transactions under a bucket of their own: every scorecard total
+  would be incomplete while looking finished.

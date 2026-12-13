@@ -22,6 +22,7 @@ from urllib.parse import urlencode
 
 import pytest
 import yaml
+from openpyxl import load_workbook
 
 from hfk.instance import write_instance, write_setup_folder
 from hfk.interview import load_answers, run_interview
@@ -557,3 +558,56 @@ def test_typed_shares_count_when_no_owner_choice_is_picked(tmp_path: Path) -> No
     savings = page.split('value="account:Savings"')[1].split("</fieldset>")[0]
     assert "did not work" not in savings
     assert 'value="Alex 60, Sam 40"' in savings
+
+
+def _blank_categories(path: Path, rows: tuple[int, ...]) -> None:
+    """Empty the Category cell of these Transactions rows in a synthetic workbook."""
+
+    workbook = load_workbook(path)
+    sheet = workbook["Transactions"]
+    column = [cell.value for cell in sheet[1]].index("Category") + 1
+    for row in rows:
+        sheet.cell(row=row, column=column).value = None
+    workbook.save(path)
+
+
+def test_a_rejected_workbook_shows_its_problem_in_the_workbook_step(tmp_path: Path) -> None:
+    # M5-26: the workbook is checked when it is chosen, before any question is asked.
+    home = setup_folder(tmp_path)
+    _blank_categories(home / "data" / WORKBOOK, (3, 4, 7))
+    with running(home) as port:
+        status, _headers, page = get(port, "/")
+    assert status == 200
+    assert "count=3, rows=3-4, 7" in page  # ADR-0024: every row in one message
+    assert "hfk cannot use this workbook yet" in page
+    assert f'action="{PREFIX}/workbook"' in page
+    assert 'id="answers"' not in page
+    assert "2. A few questions" not in page
+    assert "Your answers so far are kept" not in page
+
+
+def test_answers_survive_a_rejected_workbook_and_a_new_download(tmp_path: Path) -> None:
+    # M5-26: nothing typed is lost when the workbook turns out to have a problem.
+    home = setup_folder(tmp_path)
+    workbook = home / "data" / WORKBOOK
+    good = workbook.read_bytes()
+    with running(home) as port:
+        _status, _headers, page = get(port, "/")
+        _status, _headers, second = post_form(port, fill(page))
+        _blank_categories(workbook, (3,))
+        status, _headers, rejected = post_form(port, fill(second))
+        _status, _headers, reloaded = get(port, "/setup")
+        copied, _headers, _body = post_workbook(port, WORKBOOK, good)
+        _status, _headers, back = get(port, "/setup")
+    assert status == 200
+    for shown in (rejected, reloaded):
+        assert "count=1, rows=3" in shown
+        assert 'id="answers"' not in shown
+        assert "Your answers so far are kept" in shown
+    assert copied == 303
+    assert 'id="answers"' in back
+    assert 'value="Alex, Sam"' in back
+    assert 'value="alex=0.5, sam=0.5"' in back  # the Joint Card's typed shares
+    assert 'value="four-bucket" checked="checked"' in back
+    assert "Your answers so far are kept" not in back
+    assert not any((home / name).exists() for name in SETTINGS)

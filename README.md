@@ -1,6 +1,6 @@
 # household-finance-kit
 
-Last verified: 2026-12-06
+Last verified: 2026-12-13
 
 ## What Is This
 
@@ -124,7 +124,7 @@ hfk reads the spreadsheet Tiller made for you; it does not set Tiller up. If you
 - Every transaction has a `Category`, one that is listed on the `Categories` sheet.
 - There are transactions from at least one finished month, and the newest is recent: `hfk doctor` warns after 14 days.
 
-When setup or `hfk doctor` finds a problem in the workbook, it stops at the first one and names the sheet, the row and the column. Fix that cell in Tiller, download the workbook again, and choose the new download. A space after a value counts: `Expense` followed by a space is not `Expense`, and a space cannot be seen in the cell, so retype the value if a cell that looks right is rejected.
+When setup or `hfk doctor` finds a problem in the workbook, it stops at the first one and names the sheet, the row and the column. Transactions with no category are named all at once, with a count and their rows. Fix that cell in Tiller, download the workbook again, and choose the new download. A space after a value counts: `Expense` followed by a space is not `Expense`, and a space cannot be seen in the cell, so retype the value if a cell that looks right is rejected.
 
 [TILLER-SCHEMA](docs/TILLER-SCHEMA.md) lists every sheet and column hfk reads.
 

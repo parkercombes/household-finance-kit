@@ -1,6 +1,6 @@
 # Setting Up a Tiller Spreadsheet for hfk
 
-Last verified: 2026-11-29
+Last verified: 2026-12-13
 
 Tiller is a paid service that copies transactions from your linked banks and cards into a spreadsheet that you own in Google Sheets or Microsoft Excel. `household-finance-kit` (`hfk`) is an unofficial, read-only toolkit. It is not affiliated with Tiller. It reads only a downloaded copy of your spreadsheet, and it never changes the spreadsheet itself. This page takes you from having no Tiller spreadsheet to having a downloaded workbook that `hfk` will accept. Tiller may offer a free trial, but terms change, so see Tiller's site for current pricing and trial details.
 
@@ -48,9 +48,15 @@ Read the error from left to right. It names the sheet (`Categories`), the row nu
 
 ## Give every transaction a category
 
-`hfk` stops at the first transaction row whose `Category` cell is empty, so every transaction needs one. Use only categories that are listed on the `Categories` sheet.
+`hfk` makes no report while any transaction has an empty `Category` cell, so every transaction needs one. Use only categories that are listed on the `Categories` sheet. A new spreadsheet starts with a few months of transactions and no categories, so this is the longest part of the setup; it does not have to be done in one sitting.
 
-You can categorize by hand or with AutoCat:
+Tiller has tools that do most of this for you. `hfk` does not guess categories itself ([ADR-0024](DECISIONS.md#adr-0024-the-reader-reports-every-uncategorized-transaction-at-once)). All three are described on Tiller's page [How to use AutoCat for automatic categorization](https://help.tiller.com/en/articles/3792984-autocat-for-google-sheets):
+
+- **Rules from Past 90 Days**, in AutoCat's Rule Builder in the Tiller Money Feeds sidebar, looks at your recent transactions and suggests rules that match on the description.
+- **Description Match**, in Google Sheets, categorizes a transaction the way you categorized earlier ones with the same description.
+- **AI Suggest** sends your uncategorized transactions to an AI model to suggest categories. It is off unless you turn it on; whether to use it is your choice.
+
+You can also categorize by hand, or have AutoCat run by itself:
 
 1. By hand: on the `Transactions` sheet, click the `Category` cell for a transaction. Use the dropdown, or type the first few letters of the category and press Enter.
 2. With AutoCat: turn on AutoCat's **Auto Run on Fill** setting so it categorizes transactions as they are added. You can reach this setting from the gear icon next to AutoCat in the Tiller Money Feeds sidebar, or from the spreadsheet Settings on the Tiller Console.
@@ -84,6 +90,6 @@ Tiller also works in Microsoft Excel. The same three sheet names apply: `Transac
 
 ## When hfk reports a problem
 
-`hfk` stops at the first problem it finds and names the sheet, row, and column. Fix the cell in your Tiller spreadsheet, not in the downloaded copy, so the fix is still there next time. Then download a fresh copy, and point `hfk` at the new download. With a spreadsheet that was left half set up, expect to repeat this a few times.
+`hfk` stops at the first problem it finds and names the sheet, row, and column. Transactions with no category are the exception: `hfk` names all of them at once, with a count and the row numbers, like `count=4, rows=3-5, 9`. Fix the cell in your Tiller spreadsheet, not in the downloaded copy, so the fix is still there next time. Then download a fresh copy, and point `hfk` at the new download. With a spreadsheet that was left half set up, expect to repeat this a few times.
 
 For the full list of sheets and columns `hfk` reads, see [TILLER-SCHEMA](TILLER-SCHEMA.md). When the downloaded workbook is in your `hfk` data folder, continue with the [Getting Started](../README.md#getting-started) steps in the README.
