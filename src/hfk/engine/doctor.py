@@ -19,6 +19,8 @@ from hfk.config import (
     load_household,
     load_instance_plan,
 )
+from hfk.config.errors import PlanSheetError
+from hfk.config.plan_sheet import MISSING_PLAN_SHEET, STARTER_PLAN
 from hfk.engine.buckets import BucketError, resolve_category
 from hfk.engine.shares import ShareConflictError, ShareError, share_weights
 from hfk.ledger import Category, Ledger, Transaction
@@ -336,6 +338,24 @@ def _load_plan(
 ) -> Plan | None:
     try:
         return load_instance_plan(home, household=household, declarations=declarations)
+    except PlanSheetError as error:
+        if error.problem == MISSING_PLAN_SHEET and (home / STARTER_PLAN).is_file():
+            # hfk init or the setup page wrote starter rows: say so, not "add 13 headers".
+            diagnostics.append(
+                Diagnostic(
+                    "error",
+                    "plan-sheet-missing",
+                    error.file.name,
+                    f"The workbook has no {error.sheet} sheet yet",
+                    f"hfk wrote starter rows for it to {STARTER_PLAN} in your hfk folder. In "
+                    f"your Tiller spreadsheet, add a sheet named {error.sheet}, import or "
+                    "paste that file into it starting at cell A1, set the Monthly amounts to "
+                    "your own, then download the workbook again and choose the new download",
+                )
+            )
+        else:
+            diagnostics.append(_config_diagnostic(error))
+        return None
     except ConfigError as error:
         diagnostics.append(_config_diagnostic(error))
         return None

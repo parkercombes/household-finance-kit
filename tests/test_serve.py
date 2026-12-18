@@ -277,3 +277,34 @@ def test_regenerate_refuses_a_who_that_is_not_a_slug(tmp_path):
     with pytest.raises(ServeError, match="slug"):
         front.regenerate(month=Month(2026, 8), who="../x")
     assert not (home / "x.html").exists()
+
+
+def test_doctor_page_lays_each_problem_out_in_plain_blocks(tmp_path):
+    # M5-27: what is wrong, where, and how to fix it, not the terminal's table.
+    home = make_instance(tmp_path)
+    build_fixture(home / "data" / "Tiller-Example.xlsx", plan_tab=False)
+    with running(home) as port:
+        _status, _headers, page = request(port, "GET", "/doctor")
+        starter = home / "out" / "hfk-plan-starter.csv"
+        starter.parent.mkdir(exist_ok=True)
+        starter.write_text("Description,Who\n", encoding="utf-8")
+        _status, _headers, with_starter = request(port, "GET", "/doctor")
+    assert "doctor: 1 error, 0 warnings" in page
+    assert "hfk is not ready yet: 1 problem to fix below." in page
+    assert "<h2>Problems to fix</h2>" in page
+    assert "<h3>Missing plan sheet key=sheet=HFK Plan</h3>" in page
+    assert "<p>Where: Tiller-Example.xlsx</p>" in page
+    assert "<p>How to fix: add a sheet named HFK Plan with headers" in page
+    assert "<th>level</th>" not in page
+    assert "readiness: not ready" in page
+    # With starter rows on disk, the fix is the steps to use them.
+    assert "<h3>The workbook has no HFK Plan sheet yet</h3>" in with_starter
+    assert "hfk wrote starter rows for it to out/hfk-plan-starter.csv" in with_starter
+    assert "key=sheet" not in with_starter
+
+
+def test_the_starter_plan_path_is_the_same_everywhere():
+    from hfk import instance
+    from hfk.config.plan_sheet import STARTER_PLAN
+
+    assert instance._STARTER_PLAN == STARTER_PLAN

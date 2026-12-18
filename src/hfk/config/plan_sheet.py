@@ -32,6 +32,9 @@ from hfk.config.plan import PLAN_FILE, Month, Plan, PlanLine, _line
 from hfk.source import SheetRows, TillerFormatError, find_workbook, read_optional_sheet
 
 PLAN_SHEET = "HFK Plan"
+# Where hfk init and the setup page write starter rows for the sheet, inside the instance.
+STARTER_PLAN = "out/hfk-plan-starter.csv"
+MISSING_PLAN_SHEET = "Missing plan sheet"
 PLAN_SHEET_SCHEMA_VERSION = 1
 
 # plan.yaml line key -> HFK Plan header, in the documented column order.
@@ -176,7 +179,7 @@ def read_plan_sheet(workbook: Path) -> SheetRows:
     sheet = read_optional_sheet(workbook, PLAN_SHEET)
     if sheet is None:
         raise PlanSheetError(
-            "Missing plan sheet",
+            MISSING_PLAN_SHEET,
             file=workbook,
             sheet=PLAN_SHEET,
             row=0,

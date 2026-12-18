@@ -16,7 +16,7 @@ from __future__ import annotations
 import dataclasses
 import html
 import typing
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from datetime import date
 from decimal import Decimal
 
@@ -29,7 +29,7 @@ from hfk.engine import (
 )
 from hfk.engine.balances import AccountBalance
 from hfk.engine.categories import CategoryLine
-from hfk.engine.doctor import DoctorReport
+from hfk.engine.doctor import Diagnostic, DoctorReport
 from hfk.engine.networth import NetWorthLine
 from hfk.engine.renewals import Renewal
 from hfk.engine.scorecard import BucketScore
@@ -310,26 +310,26 @@ def render_renewals_html(report: RenewalsReport) -> str:
 
 
 def render_doctor_html(report: DoctorReport) -> str:
-    """Render ``hfk doctor`` output as a static HTML page with the CLI's wording."""
-    errors = len(report.errors())
-    warnings = len(report.warnings())
-    header = doctor_summary(errors, warnings)
-    body = ""
-    if report.diagnostics:
-        rows = "".join(
-            "<tr>"
-            + _tag("td", diagnostic.level)
-            + _tag("td", diagnostic.where)
-            + _tag("td", diagnostic.message)
-            + _tag("td", diagnostic.fix)
-            + "</tr>\n"
-            for diagnostic in report.diagnostics
-        )
-        body += (
-            "<table>\n<thead><tr><th>level</th><th>where</th><th>message</th>"
-            f"<th>fix</th></tr></thead>\n<tbody>\n{rows}</tbody>\n</table>\n"
-        )
+    """Render ``hfk doctor`` output as a static HTML page for a household to read.
+
+    The summary line, each message and each fix keep the CLI's wording; the page
+    lays every finding out as its own block, what is wrong, where, and how to
+    fix it, and says first whether hfk is ready (M5-27).
+    """
+    errors = report.errors()
+    warnings = report.warnings()
+    header = doctor_summary(len(errors), len(warnings))
+    if errors:
+        count = "1 problem" if len(errors) == 1 else f"{len(errors)} problems"
+        lead = f"hfk is not ready yet: {count} to fix below."
+    elif not report.ready:
+        lead = "hfk is not ready yet: see the checklist below."
     else:
+        lead = "hfk is ready. The reports can be opened."
+    body = f'<p class="lead">{_escape(lead)}</p>\n'
+    body += _findings("Problems to fix", errors)
+    body += _findings("Warnings: the reports still work", warnings)
+    if not report.diagnostics:
         body += _note("no problems found")
     body += f"<h2>{_escape('readiness: ' + ('ready' if report.ready else 'not ready'))}</h2>\n"
     rows = "".join(
@@ -342,10 +342,25 @@ def render_doctor_html(report: DoctorReport) -> str:
         for check in report.readiness
     )
     body += (
-        "<table>\n<thead><tr><th>status</th><th>check</th><th>detail</th>"
-        f"<th>fix</th></tr></thead>\n<tbody>\n{rows}</tbody>\n</table>\n"
+        "<table>\n<thead><tr><th>status</th><th>check</th><th>what hfk found</th>"
+        f"<th>how to fix</th></tr></thead>\n<tbody>\n{rows}</tbody>\n</table>\n"
     )
     return _document(header, body)
+
+
+def _findings(title: str, diagnostics: Sequence[Diagnostic]) -> str:
+    """One block per doctor finding: what is wrong, where, and how to fix it."""
+    if not diagnostics:
+        return ""
+    blocks = "".join(
+        '<div class="finding">\n'
+        f"<h3>{_escape(diagnostic.message)}</h3>\n"
+        f"<p>Where: {_escape(diagnostic.where)}</p>\n"
+        f"<p>How to fix: {_escape(diagnostic.fix)}</p>\n"
+        "</div>\n"
+        for diagnostic in diagnostics
+    )
+    return f"<h2>{_escape(title)}</h2>\n{blocks}"
 
 
 HTML_RENDERERS: dict[type, Callable[..., str]] = {
