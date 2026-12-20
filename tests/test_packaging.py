@@ -96,8 +96,19 @@ def test_wheel_carries_console_script_and_package_data(wheel):
     assert "hfk = hfk.cli:main" in text
     for name in ("simple.yaml", "four-bucket.yaml", "fifty-thirty-twenty.yaml"):
         assert f"hfk/profiles/{name}" in names
-    for name in ("household.yaml", "declarations.yaml", "README.md", "gitignore", "tiller_guard"):
+    for name in (
+        "household.yaml",
+        "declarations.yaml",
+        "README.md",
+        "gitignore",
+        "tiller_guard",
+        "instance-AGENTS.md",
+        "instance-CLAUDE.md",
+    ):
         assert f"hfk/templates/{name}" in names
+    # An assistant loads files with these names as instructions for the repository.
+    assert "hfk/templates/AGENTS.md" not in names
+    assert "hfk/templates/CLAUDE.md" not in names
     assert not any(name.startswith(("tests/", "examples/", "docs/")) for name in names)
 
 

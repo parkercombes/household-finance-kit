@@ -29,8 +29,10 @@ _INSTANCE_FILES = (
     ("household.yaml", "household.yaml"),
     ("declarations.yaml", "declarations.yaml"),
     ("README.md", "README.md"),
-    ("AGENTS.md", "AGENTS.md"),
-    ("CLAUDE.md", "CLAUDE.md"),
+    # Stored under other names so an assistant working in this repository does
+    # not load the instance's rules as its own.
+    ("AGENTS.md", "instance-AGENTS.md"),
+    ("CLAUDE.md", "instance-CLAUDE.md"),
     (".gitignore", "gitignore"),
     ("shared-items/README.md", "shared-items-README.md"),
     ("settle_up.yaml", "settle_up.yaml"),
