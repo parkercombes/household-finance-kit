@@ -24,6 +24,8 @@ REQUIRED_SHEETS = tuple(REQUIRED_COLUMNS)
 # Tiller writes "Hide" in Categories.Hide From Reports; the others are tolerated spellings.
 HIDDEN_TRUE = frozenset({"hide", "hidden", "true", "yes", "y", "1", "x"})
 HIDDEN_FALSE = frozenset({"", "show", "false", "no", "n", "0"})
+# How many runs of uncategorized rows one error names before it counts the rest (ADR-0024).
+UNCATEGORIZED_RUNS = 20
 
 
 class TillerFormatError(ValueError):
@@ -165,7 +167,12 @@ def load_ledger(path_or_dir: str | Path) -> Ledger:
 
 def _read_transactions(workbook: Any) -> tuple[Transaction, ...]:
     rows = []
+    uncategorized: list[int] = []
     for row_number, row, headers in _data_rows(workbook, "Transactions"):
+        if _cell(row, headers, "Category") in (None, ""):
+            # ADR-0024: name every such row in one error, not only the first.
+            uncategorized.append(row_number)
+            continue
         rows.append(
             Transaction(
                 date=_date_value(row, headers, "Transactions", row_number, "Date"),
@@ -181,7 +188,31 @@ def _read_transactions(workbook: Any) -> tuple[Transaction, ...]:
                 full_description=_optional_text(row, headers, "Full Description"),
             )
         )
+    if uncategorized:
+        raise TillerFormatError(
+            "Transactions with no category yet: sheet=Transactions, column=Category, "
+            f"count={len(uncategorized)}, rows={_row_list(uncategorized)}, "
+            "fix=give each of these transactions a category in your Tiller spreadsheet, "
+            "then download it again"
+        )
     return tuple(rows)
+
+
+def _row_list(row_numbers: list[int]) -> str:
+    """Ascending row numbers as runs, like ``2-40, 44``, cut at ``UNCATEGORIZED_RUNS``."""
+
+    runs: list[tuple[int, int]] = []
+    for number in row_numbers:
+        if runs and number == runs[-1][1] + 1:
+            runs[-1] = (runs[-1][0], number)
+        else:
+            runs.append((number, number))
+    shown = runs[:UNCATEGORIZED_RUNS]
+    text = ", ".join(str(first) if first == last else f"{first}-{last}" for first, last in shown)
+    left_out = sum(last - first + 1 for first, last in runs[UNCATEGORIZED_RUNS:])
+    if left_out:
+        text += f" and {left_out} more"
+    return text
 
 
 def _read_categories(workbook: Any) -> tuple[Category, ...]:
