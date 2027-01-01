@@ -62,6 +62,12 @@ class Collected:
     result: InterviewResult | None = None
     error: str | None = None  # a problem no single question can fix
 
+    @property
+    def workbook_problem(self) -> str | None:
+        """The error, when it came before the first question: no answer can change it."""
+
+        return self.error if self.error and not self.asked else None
+
     def visible(self) -> list[Asked]:
         """The questions whose earlier answers are all known and working."""
 
@@ -255,8 +261,13 @@ def render_setup_page(
     nonce: str,
     collected: Collected | None,
     message: str | None = None,
+    answers_kept: bool = False,
 ) -> str:
-    """The whole setup page: the workbook step, then the questions."""
+    """The whole setup page: the workbook step, then the questions.
+
+    A workbook hfk cannot read shows its problem in the workbook step and no
+    questions (M5-26); ``answers_kept`` says answers sent earlier are waiting.
+    """
 
     state = workbook_state(home)
     parts = [
@@ -278,15 +289,18 @@ def render_setup_page(
     ]
     if message:
         parts.append(f'<p class="error">{html.escape(message)}</p>')
-    parts.extend(_workbook_section(state, token))
-    if state.chosen is not None:
+    problem = collected.workbook_problem if collected is not None else None
+    parts.extend(_workbook_section(state, token, problem=problem, answers_kept=answers_kept))
+    if state.chosen is not None and problem is None:
         parts.extend(_questions_section(token, collected))
     parts.append(f'<script nonce="{html.escape(nonce)}">\n{_SCRIPT}</script>')
     parts.extend(["</body>", "</html>", ""])
     return "\n".join(parts)
 
 
-def _workbook_section(state: WorkbookState, token: str) -> list[str]:
+def _workbook_section(
+    state: WorkbookState, token: str, *, problem: str | None = None, answers_kept: bool = False
+) -> list[str]:
     parts = ["<section>", "<h2>1. Your Tiller workbook</h2>"]
     if state.chosen is None:
         parts.extend(
@@ -317,7 +331,19 @@ def _workbook_section(state: WorkbookState, token: str) -> list[str]:
                 f'<p class="note">The data folder also has {html.escape(", ".join(state.others))}; '
                 "hfk reads the newest workbook.</p>"
             )
-        parts.append('<p class="hint">Chose the wrong file? Choose another download:</p>')
+        if problem is not None:
+            parts.append(f'<p class="error">{html.escape(problem)}</p>')
+            parts.append(
+                "<p>hfk cannot use this workbook yet. Fix this in your Tiller spreadsheet, "
+                "download it again, and choose the new download here:</p>"
+            )
+            if answers_kept:
+                parts.append(
+                    '<p class="note">Your answers so far are kept. They will be filled in '
+                    "again when hfk can read the workbook.</p>"
+                )
+        else:
+            parts.append('<p class="hint">Chose the wrong file? Choose another download:</p>')
         parts.append(workbook_form(token, "/setup", label="Copy the workbook"))
     parts.append("</section>")
     return parts
@@ -328,11 +354,9 @@ def _questions_section(token: str, collected: Collected | None) -> list[str]:
     if collected is not None and collected.error:
         parts.append(f'<p class="error">{html.escape(collected.error)}</p>')
         parts.append(
-            "<p>Fix this in the workbook, download it again, and choose the new download "
-            "above.</p>"
+            "<p>Change an answer below, or fix this in your Tiller spreadsheet, download it "
+            "again, and choose the new download above.</p>"
         )
-        parts.append("</section>")
-        return parts
     entries = collected.visible() if collected is not None else []
     if not entries:
         entries = [Asked(people_question(), "", answered=False)]

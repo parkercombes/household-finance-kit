@@ -341,3 +341,53 @@ def _set_cell(path: Path, sheet_name: str, header: str, row: int, value: object)
     column = headers.index(header) + 1
     sheet.cell(row=row, column=column).value = value
     workbook.save(path)
+
+
+def test_every_uncategorized_transaction_is_named_in_one_error(tmp_path: Path) -> None:
+    path = build_fixture(tmp_path / "fixture.xlsx")
+    for row in (3, 4, 5, 9):
+        _set_cell(path, "Transactions", "Category", row, None)
+
+    with pytest.raises(TillerFormatError) as error:
+        read_tiller(path)
+
+    assert str(error.value) == (
+        "Transactions with no category yet: sheet=Transactions, column=Category, "
+        "count=4, rows=3-5, 9, "
+        "fix=give each of these transactions a category in your Tiller spreadsheet, "
+        "then download it again"
+    )
+
+
+def test_a_long_list_of_uncategorized_rows_is_cut_and_counted(tmp_path: Path) -> None:
+    path = build_fixture(tmp_path / "fixture.xlsx")
+    rows = list(range(2, 2 + 2 * 25, 2))  # 25 separate rows, so 25 runs
+    workbook = load_workbook(path)
+    sheet = workbook["Transactions"]
+    assert sheet.max_row >= rows[-1]
+    column = [cell.value for cell in sheet[1]].index("Category") + 1
+    for row in rows:
+        sheet.cell(row=row, column=column).value = None
+    workbook.save(path)
+
+    with pytest.raises(TillerFormatError) as error:
+        read_tiller(path)
+
+    message = str(error.value)
+    assert "count=25, rows=2, 4, 6, " in message
+    assert "38, 40 and 5 more, fix=" in message
+    assert "42" not in message
+
+
+def test_another_empty_required_cell_still_stops_at_the_first_row(tmp_path: Path) -> None:
+    path = build_fixture(tmp_path / "fixture.xlsx")
+    _set_cell(path, "Transactions", "Description", 3, None)
+    _set_cell(path, "Transactions", "Description", 6, None)
+
+    with pytest.raises(TillerFormatError) as error:
+        read_tiller(path)
+
+    assert str(error.value) == (
+        "Missing required Tiller value: sheet=Transactions, row=3, column=Description, "
+        "fix=restore the cell value"
+    )
