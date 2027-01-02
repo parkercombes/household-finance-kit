@@ -344,7 +344,7 @@ def test_init_git_installs_pre_commit_hook(tmp_path: Path) -> None:
 def test_init_writes_agents_template(tmp_path: Path) -> None:
     home = init_home(tmp_path)
     agents = (home / "AGENTS.md").read_text(encoding="utf-8")
-    packaged = importlib.resources.files("hfk.templates").joinpath("AGENTS.md")
+    packaged = importlib.resources.files("hfk.templates").joinpath("instance-AGENTS.md")
 
     assert agents == packaged.read_text(encoding="utf-8")
     assert "## Never read the workbook" in agents
