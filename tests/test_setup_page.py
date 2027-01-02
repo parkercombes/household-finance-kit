@@ -611,3 +611,39 @@ def test_answers_survive_a_rejected_workbook_and_a_new_download(tmp_path: Path) 
     assert 'value="four-bucket" checked="checked"' in back
     assert "Your answers so far are kept" not in back
     assert not any((home / name).exists() for name in SETTINGS)
+
+
+def test_answers_that_did_not_work_are_listed_at_the_top(tmp_path: Path) -> None:
+    # M5-27: the page comes back at the top, so the problems are named there with links.
+    home = setup_folder(tmp_path)
+    picks = {key: value for key, value in PICKS.items() if key != "q:group:Food"}
+    with running(home) as port:
+        _status, _headers, first = get(port, "/")
+        page = post_form(port, fill(first, picks))[2]
+        groups_page = post_form(port, fill(page, picks))[2]
+        _status, _headers, refused = post_form(port, fill(groups_page, picks))
+    assert 'id="problems"' not in first
+    summary = refused.split('id="problems"')[1].split("</div>")[0]
+    assert refused.index('id="problems"') < refused.index("1. Your Tiller workbook")
+    assert "1 answer needs another look:" in summary
+    assert "this question needs an answer" in summary
+    anchor = re.search(r'<a href="#(question-\d+)">', summary).group(1)
+    assert (
+        f'<fieldset id="{anchor}"><input type="hidden" name="asked" value="group:Food"'
+        in refused
+    )
+
+
+def test_setup_without_a_plan_sheet_lands_on_the_starter_steps(tmp_path: Path) -> None:
+    # M5-27: the page after setup says the starter rows exist and what to do with them.
+    home = setup_folder(tmp_path, workbook=False)
+    build_fixture(home / "data" / WORKBOOK, plan_tab=False)
+    with running(home) as port:
+        status, _headers, _page = answer_everything(port)
+        _status, _headers, doctor = get(port, "/doctor")
+    assert status == 303
+    assert (home / "out" / "hfk-plan-starter.csv").is_file()
+    assert "hfk is not ready yet: 1 problem to fix below." in doctor
+    assert "<h3>The workbook has no HFK Plan sheet yet</h3>" in doctor
+    assert "add a sheet named HFK Plan, import or paste that file into it" in doctor
+    assert "<th>level</th>" not in doctor

@@ -106,7 +106,7 @@ def _launchers(python: Path) -> tuple[tuple[str, str, str], ...]:
 
 
 _INSTANCE_DOCUMENTS = ("household.yaml", "declarations.yaml")
-_STARTER_PLAN = "out/hfk-plan-starter.csv"
+_STARTER_PLAN = "out/hfk-plan-starter.csv"  # hfk.config.plan_sheet.STARTER_PLAN names the same file
 _EMPTY_DIRECTORIES = ("data", "out")
 _HOOK_NAME = "pre-commit"
 _GUARD_NAME = ".claude/hooks/tiller_guard.py"

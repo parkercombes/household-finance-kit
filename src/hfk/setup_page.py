@@ -208,6 +208,7 @@ fieldset { border: 1px solid #ccc; margin: 1rem 0; padding: 0.5rem 1rem 0.75rem;
 legend { font-weight: bold; padding: 0 0.25rem; }
 fieldset label { display: block; margin: 0.25rem 0; }
 p.problem, p.error { color: #a00; }
+div.summary { border: 1px solid #a00; padding: 0 1rem; margin: 1rem 0; }
 p.hint, p.note { color: #444; font-size: 0.95em; }
 input[type=text] { width: 100%; max-width: 30rem; }
 button { font-size: 1em; padding: 0.3rem 0.9rem; margin-top: 0.5rem; }
@@ -289,6 +290,7 @@ def render_setup_page(
     ]
     if message:
         parts.append(f'<p class="error">{html.escape(message)}</p>')
+    parts.extend(_problem_summary(collected))
     problem = collected.workbook_problem if collected is not None else None
     parts.extend(_workbook_section(state, token, problem=problem, answers_kept=answers_kept))
     if state.chosen is not None and problem is None:
@@ -363,8 +365,8 @@ def _questions_section(token: str, collected: Collected | None) -> list[str]:
     parts.append(
         f'<form method="post" action="/{html.escape(token)}/setup" id="answers">'
     )
-    for entry in entries:
-        parts.append(_field(entry, collected))
+    for index, entry in enumerate(entries):
+        parts.append(_field(entry, collected, index))
     parts.append('<button type="submit">Continue</button>')
     parts.append("</form>")
     parts.append(
@@ -376,13 +378,66 @@ def _questions_section(token: str, collected: Collected | None) -> list[str]:
     return parts
 
 
-def _field(entry: Asked, collected: Collected | None) -> str:
+def _legend(entry: Asked) -> str:
+    """The question's heading on the page, also used by the problem summary."""
+
+    question = entry.question
+    if question.key == "people":
+        return "Who is in the household?"
+    if question.key == "history_start":
+        return "From which date should reports start?"
+    if question.key.startswith("override:"):
+        return question.text.rsplit(" Which ", 1)[0]
+    return question.text
+
+
+def _anchor(index: int) -> str:
+    return f"question-{index + 1}"
+
+
+def _problem_summary(collected: Collected | None) -> list[str]:
+    """Every answer that did not work, listed at the top with a link to its question.
+
+    A page sent with Continue comes back scrolled to the top, and the problems
+    sit beside their questions further down (M5-27).
+    """
+
+    if collected is None or collected.workbook_problem is not None:
+        return []
+    found = [
+        (index, entry)
+        for index, entry in enumerate(collected.visible())
+        if entry.problem
+    ]
+    if not found:
+        return []
+    count = "1 answer needs" if len(found) == 1 else f"{len(found)} answers need"
+    parts = [
+        '<div class="summary" id="problems">',
+        f'<p class="error">{count} another look:</p>',
+        "<ul>",
+    ]
+    for index, entry in found:
+        parts.append(
+            f'<li><a href="#{_anchor(index)}">{html.escape(_legend(entry))}</a>: '
+            f"{html.escape(entry.problem or '')}</li>"
+        )
+    parts.extend(["</ul>", "</div>"])
+    return parts
+
+
+def _field(entry: Asked, collected: Collected | None, index: int = 0) -> str:
     question = entry.question
     key = question.key
     name = f"q:{key}"
-    lines = [f'<fieldset><input type="hidden" name="asked" value="{html.escape(key)}" />']
+    lines = [
+        (
+            f'<fieldset id="{_anchor(index)}">'
+            f'<input type="hidden" name="asked" value="{html.escape(key)}" />'
+        )
+    ]
     if key == "people":
-        lines.append("<legend>Who is in the household?</legend>")
+        lines.append(f"<legend>{html.escape(_legend(entry))}</legend>")
         lines.append(
             f'<label>First names, separated by commas <input type="text" name="{html.escape(name)}" '
             f'value="{html.escape(entry.value)}" placeholder="Alex, Sam" /></label>'
@@ -415,7 +470,7 @@ def _field(entry: Asked, collected: Collected | None) -> str:
             lines.append('<p class="hint">Filled in because the account name has that '
                          "person's name in it.</p>")
     elif key.startswith("override:"):
-        lines.append(f"<legend>{html.escape(question.text.rsplit(' Which ', 1)[0])}</legend>")
+        lines.append(f"<legend>{html.escape(_legend(entry))}</legend>")
         keep = question.choices[0].label
         checked = ' checked="checked"' if entry.value in ("", KEEP_PLAN) else ""
         lines.append(
@@ -426,7 +481,7 @@ def _field(entry: Asked, collected: Collected | None) -> str:
             f'<p class="hint">Untick to {html.escape(question.choices[1].label[0].lower() + question.choices[1].label[1:])}.</p>'
         )
     elif key == "history_start":
-        lines.append("<legend>From which date should reports start?</legend>")
+        lines.append(f"<legend>{html.escape(_legend(entry))}</legend>")
         lines.append(
             f'<label>Start date <input type="date" name="{html.escape(name)}" '
             f'value="{html.escape(entry.value)}" /></label>'

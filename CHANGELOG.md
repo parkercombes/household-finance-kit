@@ -13,6 +13,7 @@ The format is based on Keep a Changelog, and this project uses semantic versioni
 
 ### Fixed
 
+- Browser pages say what to do next (`M5-27`): the setup page lists answers that did not work at the top, each linked to its question; the Doctor page says whether hfk is ready and shows each problem as its own block with where it is and how to fix it; and when the workbook has no `HFK Plan` sheet, doctor points to the starter rows in `out/hfk-plan-starter.csv` and gives the steps to use them.
 - The instance `AGENTS.md` and `CLAUDE.md` templates are stored as `instance-AGENTS.md` and `instance-CLAUDE.md`, so an AI assistant working in this repository no longer loads a private instance's rules as its own. A new instance still gets both files under their usual names.
 - Setup page: the workbook is checked as soon as it is chosen, and its problem shows in the workbook step before any question is asked. Answers already sent are kept while hfk runs and filled in again after a corrected download, so nothing is typed twice (`M5-26`).
 - Docs freshness pass: WORKING-WITH-AI's Tier 1 steps now follow `hfk setup` and the `HFK` folder instead of a hand-made folder and a one-line install; the README's instance layout uses `HFK/`; EXTENSIONS no longer shows the PyPI-only install form; DESIGN-BRIEF says the double-click installers are built and only untested on macOS and Windows; ROADMAP `M5-22` no longer waits on a published release, since `v0.1.0` has one.
